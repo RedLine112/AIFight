@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redline Executor</title>
+    <link rel="icon" href="assets/redlineicon.jpg">
+    <meta name="description"
+        content="Redline Executor - Next generation script execution engine with multi-API support and maximum performance.">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --scrollY: 0;
+        }
+
+        * {
+            font-family: "Inter", sans-serif;
+        }
+
+        body {
+            background: #050505;
+            color: #f4f4f5;
+            overflow-x: hidden;
+        }
+
+        .hero-media {
+            transform: translate3d(0, calc(var(--scrollY) * 0.12px), 0);
+            opacity: calc(1 - (var(--scrollY) / 500));
+            transition: opacity 120ms linear;
+            will-change: transform, opacity;
+        }
+
+        .hero-copy {
+            transform: translate3d(0, calc(var(--scrollY) * 0.08px), 0);
+            opacity: calc(1 - (var(--scrollY) / 420));
+            will-change: transform, opacity;
+        }
+
+        .brand-glow {
+            text-shadow: 0 0 12px rgba(255, 255, 255, 0.45), 0 0 38px rgba(239, 68, 68, 0.7);
+            animation: glowPulse 3.5s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+
+            0%,
+            100% {
+                text-shadow: 0 0 8px rgba(255, 255, 255, 0.3), 0 0 25px rgba(239, 68, 68, 0.5);
+            }
+
+            50% {
+                text-shadow: 0 0 16px rgba(255, 255, 255, 0.55), 0 0 45px rgba(239, 68, 68, 0.9);
+            }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translate3d(0, 26px, 0);
+            transition: opacity 700ms ease, transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+
+        .api-row {
+            transition: border-color 220ms ease, background-color 220ms ease, transform 220ms ease;
+        }
+
+        .api-row:hover {
+            border-color: rgba(239, 68, 68, 0.75);
+            background-color: rgba(120, 10, 10, 0.2);
+            transform: translateX(4px);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .hero-media,
+            .hero-copy,
+            .reveal,
+            .brand-glow,
+            .api-row {
+                animation: none !important;
+                transition: none !important;
+                transform: none !important;
+                opacity: 1 !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="fixed inset-x-0 top-0 z-40">
+        <div class="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-4 md:px-8">
+            <a href="#top" class="text-sm font-bold tracking-[0.22em] text-white/90">REDLINE</a>
+            <a href="https://redline-executor.netlify.app/discord"
+                class="text-sm font-semibold text-zinc-300 transition hover:text-red-400">Discord</a>
+        </div>
+    </header>
+
+    <main id="top">
+        <section class="relative flex min-h-screen items-center justify-center overflow-hidden">
+            <video class="hero-media absolute inset-0 h-full w-full object-cover" autoplay muted loop playsinline>
+                <source src="assets/video1.webm" type="video/webm">
+            </video>
+            <div class="absolute inset-0 bg-black/55"></div>
+            <div class="absolute inset-0 bg-gradient-to-b from-black/25 via-black/55 to-[#080808]"></div>
+
+            <div class="hero-copy relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center px-6 text-center">
+                <p class="mb-3 text-xs font-semibold tracking-[0.35em] text-red-300/90 md:text-sm">REDLINE EXECUTOR</p>
+                <h1 class="brand-glow text-5xl font-black uppercase leading-[0.96] text-white md:text-7xl lg:text-8xl">
+                    Redline</h1>
+                <h2 class="mt-2 text-3xl font-black uppercase tracking-[0.08em] text-zinc-100 md:text-5xl">Executor</h2>
+                <p class="mt-6 max-w-2xl text-sm leading-relaxed text-zinc-300 md:text-lg">Next generation execution
+                    engine focused on speed, flexibility, and stable multi-API operation.</p>
+                <div class="mt-9 flex flex-wrap items-center justify-center gap-4">
+                    <a href="https://redline-executor.netlify.app/download"
+                        class="rounded-md border border-red-500 bg-red-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-red-700">Download
+                        Now (v1.2.0)</a>
+                    <a href="https://redline-executor.netlify.app/discord"
+                        class="rounded-md border border-zinc-700 bg-black/40 px-6 py-3 text-sm font-semibold text-zinc-100 transition hover:border-red-500 hover:text-white">Join
+                        Discord</a>
+                </div>
+            </div>
+        </section>
+
+        <section
+            class="relative z-10 border-t border-red-900/25 bg-gradient-to-b from-[#080808] via-black to-[#160303]">
+            <div
+                class="mx-auto grid w-full max-w-6xl gap-14 px-5 py-20 md:px-8 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:py-24">
+                <div class="reveal">
+                    <h3 class="text-3xl font-black uppercase tracking-wide text-white md:text-4xl">Why Redline</h3>
+                    <p class="mt-4 max-w-xl text-zinc-300">Built to deliver reliable execution with performance-first
+                        architecture and faster API switching when stability matters.</p>
+
+                    <div class="mt-10 space-y-7">
+                        <div class="border-l-2 border-red-500 pl-5">
+                            <h4 class="text-lg font-semibold text-zinc-100">7/24 Undetected Focus</h4>
+                            <p class="mt-2 text-sm leading-relaxed text-zinc-400">Anti-cheat bypass strategy is
+                                continuously monitored to keep account risk as low as possible during active usage.</p>
+                        </div>
+                        <div class="border-l-2 border-red-500 pl-5">
+                            <h4 class="text-lg font-semibold text-zinc-100">Multi-API Control</h4>
+                            <p class="mt-2 text-sm leading-relaxed text-zinc-400">Switch to the most stable and current
+                                API path with minimal disruption when one endpoint slows down.</p>
+                        </div>
+                        <div class="border-l-2 border-red-500 pl-5">
+                            <h4 class="text-lg font-semibold text-zinc-100">Maximum Runtime Performance</h4>
+                            <p class="mt-2 text-sm leading-relaxed text-zinc-400">Optimized for heavy Lua script
+                                execution with smooth responsiveness and reduced hitching under load.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="reveal">
+                    <h3 class="text-2xl font-black uppercase tracking-wide text-white md:text-3xl">API Status</h3>
+                    <p class="mt-4 text-zinc-300">Current UNC score visibility across available and upcoming
+                        integrations.</p>
+                    <a href="https://redline-executor.netlify.app/update"
+                        class="mt-4 inline-block text-sm font-semibold text-red-400 transition hover:text-red-300">Update
+                        To Latest Version</a>
+                    <div class="mt-8 divide-y divide-zinc-800 border-y border-zinc-800">
+                        <article class="api-row grid grid-cols-[1fr_auto] items-center gap-4 py-5">
+                            <div>
+                                <p class="text-base font-semibold text-zinc-100">Velocity API</p>
+                                <p class="text-sm text-zinc-500">Primary integration</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="score text-3xl font-black text-red-500" data-target="99">0%</p>
+                                <p class="text-xs uppercase tracking-wider text-zinc-500">UNC</p>
+                            </div>
+                        </article>
+
+                        <article class="api-row grid grid-cols-[1fr_auto] items-center gap-4 py-5">
+                            <div>
+                                <p class="text-base font-semibold text-zinc-100">API 2</p>
+                                <p class="text-sm text-zinc-500">Coming soon</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-3xl font-black text-zinc-500">???%</p>
+                                <p class="text-xs uppercase tracking-wider text-zinc-600">UNC</p>
+                            </div>
+                        </article>
+
+                        <article class="api-row grid grid-cols-[1fr_auto] items-center gap-4 py-5">
+                            <div>
+                                <p class="text-base font-semibold text-zinc-100">API 3</p>
+                                <p class="text-sm text-zinc-500">Coming soon</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-3xl font-black text-zinc-500">???%</p>
+                                <p class="text-xs uppercase tracking-wider text-zinc-600">UNC</p>
+                            </div>
+                        </article>
+
+                        <article class="api-row grid grid-cols-[1fr_auto] items-center gap-4 py-5">
+                            <div>
+                                <p class="text-base font-semibold text-zinc-100">API 4</p>
+                                <p class="text-sm text-zinc-500">Coming soon</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-3xl font-black text-zinc-500">???%</p>
+                                <p class="text-xs uppercase tracking-wider text-zinc-600">UNC</p>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="border-t border-red-900/30 bg-black px-5 py-10 text-center text-sm text-zinc-500 md:px-8">
+        <a href="/privacy-policy.html" class="transition hover:text-red-400">Privacy Policy</a>
+        <p class="mt-4">&copy; 2026 Redline Team. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const root = document.documentElement;
+        const reveals = document.querySelectorAll('.reveal');
+        const scoreElements = document.querySelectorAll('.score');
+
+        let ticking = false;
+
+        function updateScrollEffects() {
+            root.style.setProperty('--scrollY', window.scrollY.toFixed(2));
+            ticking = false;
+        }
+
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                window.requestAnimationFrame(updateScrollEffects);
+                ticking = true;
+            }
+        }, { passive: true });
+
+        updateScrollEffects();
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.2 });
+
+        reveals.forEach((item) => observer.observe(item));
+
+        function animateScore(element, target) {
+            const duration = 1400;
+            const startTime = performance.now();
+
+            function step(now) {
+                const progress = Math.min((now - startTime) / duration, 1);
+                const current = Math.floor(progress * target);
+                element.textContent = `${current}%`;
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                }
+            }
+
+            requestAnimationFrame(step);
+        }
+
+        const scoreObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                const target = Number(entry.target.dataset.target || 0);
+                animateScore(entry.target, target);
+                scoreObserver.unobserve(entry.target);
+            });
+        }, { threshold: 0.7 });
+
+        scoreElements.forEach((el) => scoreObserver.observe(el));
+    </script>
+</body>
+
+</html>

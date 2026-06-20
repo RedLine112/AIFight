@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redline Executor - Next Generation Script Engine</title>
+    <link rel="icon" href="assets/redlineicon.jpg">
+    <meta name="description"
+        content="Redline Executor - The most advanced Roblox script executor with multi-API support, maximum performance and 7/24 undetected status.">
+    <meta name="keywords" content="redline executor, roblox executor, roblox script executor, undetected executor">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&amp;family=Space+Grotesk:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #dc2626;
+            --primary-dark: #b91c1c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(180deg, #0a0a0a 0%, #000000 50%, #1a0000 100%);
+            color: #f1f1f1;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* Navbar */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(220, 38, 38, 0.2);
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 18px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #ddd;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        /* Hero */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .hero-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.35) contrast(1.1);
+            z-index: -2;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(0, 0, 0, 0.4) 0%, rgba(26, 0, 0, 0.9) 100%);
+            z-index: -1;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            z-index: 2;
+        }
+
+        .title {
+            font-size: clamp(3.5rem, 8vw, 7rem);
+            font-weight: 700;
+            letter-spacing: -4px;
+            line-height: 1.05;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #ffffff, #ff9999);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 60px rgba(220, 38, 38, 0.5);
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            color: #e2e2e2;
+            margin-bottom: 50px;
+            opacity: 0.9;
+        }
+
+        .btn {
+            padding: 16px 42px;
+            font-size: 1.15rem;
+            font-weight: 600;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: 2px solid var(--primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(220, 38, 38, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid #666;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Sections */
+        section {
+            padding: 100px 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 60px;
+            color: white;
+        }
+
+        /* Why Redline */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-box {
+            background: rgba(15, 15, 15, 0.7);
+            padding: 35px 30px;
+            border-radius: 16px;
+            border-left: 5px solid var(--primary);
+            transition: all 0.4s ease;
+        }
+
+        .feature-box:hover {
+            transform: translateY(-12px);
+            background: rgba(30, 10, 10, 0.9);
+            box-shadow: 0 25px 50px rgba(220, 38, 38, 0.15);
+        }
+
+        .feature-box i {
+            font-size: 2.8rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        /* API Stats */
+        .api-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .stat-card {
+            background: rgba(10, 10, 10, 0.85);
+            border: 1px solid #333;
+            border-radius: 16px;
+            padding: 40px 25px;
+            text-align: center;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 30px 60px rgba(220, 38, 38, 0.25);
+        }
+
+        .stat-value {
+            font-size: 4.2rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        /* Testimonials */
+        .testimonials {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 30px;
+        }
+
+        .testimonial {
+            background: rgba(15, 15, 15, 0.6);
+            padding: 35px;
+            border-radius: 16px;
+            border: 1px solid #222;
+        }
+
+        /* Final CTA */
+        .final-cta {
+            text-align: center;
+            background: linear-gradient(135deg, #1a0000, #330000);
+            padding: 120px 40px;
+            border-radius: 24px;
+            margin: 80px 20px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 60px 20px 40px;
+            color: #777;
+            border-top: 1px solid rgba(220, 38, 38, 0.15);
+        }
+
+        .footer-links a {
+            color: #aaa;
+            margin: 0 15px;
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero-content {
+                padding: 0 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav>
+        <div class="nav-content">
+            <a href="#" class="logo">
+                <img src="assets/redlineicon.jpg" alt="Redline" width="38" height="38" style="border-radius: 8px;">
+                REDLINE
+            </a>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#apis">APIs</a></li>
+                <li><a href="#download">Download</a></li>
+            </ul>
+            <div class="nav-buttons">
+                <a href="https://redline-executor.netlify.app/discord" class="btn btn-secondary"
+                    style="padding: 10px 24px; font-size: 1rem;">Discord</a>
+                <a href="https://redline-executor.netlify.app/download" class="btn btn-primary"
+                    style="padding: 10px 28px; font-size: 1rem;">Download v1.2.0</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <video class="hero-video" autoplay loop muted playsinline>
+            <source src="assets/video1.webm" type="video/webm">
+        </video>
+        <div class="hero-overlay"></div>
+
+        <div class="hero-content">
+            <h1 class="title">REDLINE<br>EXECUTOR</h1>
+            <p class="subtitle">Next generation. Zero limits. Maximum performance.</p>
+
+            <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
+                <a href="https://redline-executor.netlify.app/download" class="btn btn-primary">Download Now</a>
+                <a href="https://redline-executor.netlify.app/discord" class="btn btn-secondary">Join Discord</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Redline -->
+    <section id="features">
+        <h2 class="section-title">Why RedLine Executor?</h2>
+        <div class="features">
+            <div class="feature-box">
+                <i class="fas fa-shield-alt"></i>
+                <h3>7/24 Undetected</h3>
+                <p>Advanced anti-detection technology keeps your accounts safe at all times.</p>
+            </div>
+            <div class="feature-box">
+                <i class="fas fa-plug"></i>
+                <h3>Multi-API Support</h3>
+                <p>Switch between multiple high-performance APIs instantly with one click.</p>
+            </div>
+            <div class="feature-box">
+                <i class="fas fa-bolt"></i>
+                <h3>Maximum Performance</h3>
+                <p>Lightning-fast execution with zero freezing even on the heaviest scripts.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- APIs -->
+    <section id="apis" style="background: rgba(0,0,0,0.4);">
+        <h2 class="section-title">Available APIs</h2>
+        <div class="api-grid">
+            <div class="stat-card">
+                <div class="stat-value">99%</div>
+                <div class="stat-label">Velocity API</div>
+                <div class="stat-sub">Current UNC Score</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">???</div>
+                <div class="stat-label">API 2</div>
+                <div class="stat-sub">Coming Soon</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">???</div>
+                <div class="stat-label">API 3</div>
+                <div class="stat-sub">Coming Soon</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">???</div>
+                <div class="stat-label">API 4</div>
+                <div class="stat-sub">Coming Soon</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section>
+        <h2 class="section-title">What Users Say</h2>
+        <div class="testimonials">
+            <div class="testimonial">
+                <p>"Best executor I've ever used. Zero crashes and actually undetected."</p>
+                <strong>— xXProScripterXx</strong>
+            </div>
+            <div class="testimonial">
+                <p>"The multi-API feature is a game changer. Finally something that actually works consistently."</p>
+                <strong>— ShadowByte</strong>
+            </div>
+            <div class="testimonial">
+                <p>"Insanely fast execution. My complex scripts run perfectly now."</p>
+                <strong>— LuaGod</strong>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <div class="final-cta">
+        <h2 style="font-size: 3.2rem; margin-bottom: 20px;">Ready to dominate?</h2>
+        <p style="font-size: 1.4rem; margin-bottom: 40px; max-width: 600px; margin-left: auto; margin-right: auto;">
+            Join thousands of users who already made the switch to Redline Executor.
+        </p>
+        <a href="https://redline-executor.netlify.app/download" class="btn btn-primary"
+            style="font-size: 1.4rem; padding: 20px 60px;">
+            Download Redline Executor v1.2.0
+        </a>
+    </div>
+
+    <footer>
+        <div class="footer-links">
+            <a href="/privacy-policy.html">Privacy Policy</a>
+            <a href="#">Terms of Service</a>
+            <a href="https://redline-executor.netlify.app/discord">Discord</a>
+        </div>
+        <p>&copy; 2026 Redline Team. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Reveal animation on scroll
+        function reveal() {
+            document.querySelectorAll('.feature-box, .stat-card, .testimonial').forEach(el => {
+                const rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight - 100) {
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                }
+            });
+        }
+
+        window.addEventListener('scroll', reveal);
+        window.addEventListener('load', reveal);
+
+        // 3D Tilt for stat cards
+        document.querySelectorAll('.stat-card').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width;
+                const y = (e.clientY - rect.top) / rect.height;
+
+                const rotateX = (y - 0.5) * -25;
+                const rotateY = (x - 0.5) * 25;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.05)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale(1)';
+            });
+        });
+    </script>
+</body>
+
+</html>

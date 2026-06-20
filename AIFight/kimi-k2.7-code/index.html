@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redline Executor</title>
+    <link rel="icon" href="assets/redlineicon.jpg">
+    <meta name="description"
+        content="Redline Executor - The next generation script execution engine with multi-API support and maximum performance.">
+    <meta name="keywords" content="Redline, Executor, Lua, Script, Multi-API, Performance">
+    <meta name="theme-color" content="#dc2626">
+
+    <meta property="og:title" content="Redline Executor">
+    <meta property="og:description"
+        content="The next generation script execution engine with multi-API support and maximum performance.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="assets/redlineicon.jpg">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Redline Executor">
+    <meta name="twitter:description"
+        content="The next generation script execution engine with multi-API support and maximum performance.">
+    <meta name="twitter:image" content="assets/redlineicon.jpg">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <style>
+        :root {
+            --red: #dc2626;
+            --red-dark: #991b1b;
+            --red-glow: rgba(220, 38, 38, 0.5);
+            --black: #030303;
+            --surface: rgba(10, 10, 10, 0.65);
+            --surface-hover: rgba(20, 5, 5, 0.8);
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #030303;
+            color: #f1f1f1;
+            overflow-x: hidden;
+        }
+
+        body {
+            min-height: 100vh;
+        }
+
+        ::selection {
+            background: rgba(220, 38, 38, 0.4);
+            color: #fff;
+        }
+
+        /* ---------- PRELOADER ---------- */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s var(--ease-out-expo), visibility 0.6s;
+        }
+
+        #preloader.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .loader-text {
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: transparent;
+            background: linear-gradient(90deg, #fff 0%, var(--red) 50%, #fff 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: shimmer 1.5s linear infinite;
+        }
+
+        /* ---------- NAVIGATION ---------- */
+        #navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+            padding: 1rem 1.5rem;
+            transform: translateY(-100%);
+            transition: transform 0.5s var(--ease-out-expo), background 0.4s, backdrop-filter 0.4s;
+            border-bottom: 1px solid transparent;
+        }
+
+        #navbar.visible {
+            transform: translateY(0);
+            background: rgba(3, 3, 3, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom-color: rgba(220, 38, 38, 0.15);
+        }
+
+        .nav-link {
+            position: relative;
+            color: #a1a1aa;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--red);
+            transition: width 0.3s var(--ease-out-expo);
+        }
+
+        .nav-link:hover {
+            color: #fff;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* ---------- HERO ---------- */
+        .hero {
+            position: fixed;
+            inset: 0;
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .hero-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+            filter: brightness(0.22) saturate(1.1);
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(circle at 50% 30%, rgba(220, 38, 38, 0.12) 0%, transparent 55%),
+                linear-gradient(to bottom, rgba(3, 3, 3, 0.1) 0%, rgba(3, 3, 3, 0.6) 80%, #030303 100%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            padding: 1.25rem;
+            max-width: 1100px;
+            will-change: transform, opacity;
+        }
+
+        .title {
+            font-size: clamp(2.75rem, 9vw, 6.5rem);
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            line-height: 1;
+            text-transform: uppercase;
+            color: #fff;
+            text-shadow:
+                0 0 10px rgba(255, 255, 255, 0.6),
+                0 0 35px rgba(220, 38, 38, 0.6),
+                0 0 70px rgba(255, 0, 0, 0.4);
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 1s var(--ease-out-expo) 0.2s forwards;
+        }
+
+        .subtitle {
+            font-size: clamp(1rem, 2.5vw, 1.35rem);
+            color: #d4d4d8;
+            margin-top: 1.25rem;
+            margin-bottom: 2.5rem;
+            font-weight: 400;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 1s var(--ease-out-expo) 0.5s forwards;
+        }
+
+        .hero-btns {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 1s var(--ease-out-expo) 0.8s forwards;
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            color: #71717a;
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: fadeIn 1s ease 1.4s forwards;
+        }
+
+        .scroll-hint svg {
+            width: 24px;
+            height: 24px;
+            animation: bounce 2s infinite;
+        }
+
+        /* ---------- BUTTONS ---------- */
+        .btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.875rem 2rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 0.5rem;
+            transition: all 0.3s var(--ease-out-expo);
+            cursor: pointer;
+            border: 1px solid transparent;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: #fff;
+            box-shadow: 0 0 20px rgba(220, 38, 38, 0.35);
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s var(--ease-out-expo);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 35px rgba(220, 38, 38, 0.55);
+        }
+
+        .btn-primary:hover::before {
+            transform: translateX(100%);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.04);
+            color: #e4e4e7;
+            border-color: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(8px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(220, 38, 38, 0.1);
+            border-color: rgba(220, 38, 38, 0.5);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        /* ---------- MAIN LAYOUT ---------- */
+        main {
+            position: relative;
+            z-index: 10;
+            margin-top: 100vh;
+            background: linear-gradient(to bottom, #030303 0%, #000000 40%, #1a0202 100%);
+        }
+
+        .section {
+            width: 100%;
+            padding: 6rem 1.25rem;
+        }
+
+        .container-main {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* ---------- SECTION HEADER ---------- */
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-label {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--red);
+            margin-bottom: 0.75rem;
+        }
+
+        .section-title {
+            font-size: clamp(1.75rem, 5vw, 2.75rem);
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.15;
+        }
+
+        .section-subtitle {
+            margin-top: 0.75rem;
+            color: #a1a1aa;
+            font-size: 1.05rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* ---------- FEATURES ---------- */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-card {
+            position: relative;
+            padding: 2rem;
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-left: 3px solid var(--red);
+            border-radius: 0.75rem;
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+            transition: transform 0.4s var(--ease-out-expo), background 0.4s, border-color 0.4s, box-shadow 0.4s;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(220, 38, 38, 0.12), transparent 40%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+            background: var(--surface-hover);
+            border-color: rgba(220, 38, 38, 0.4);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.625rem;
+            background: rgba(220, 38, 38, 0.12);
+            color: var(--red);
+            margin-bottom: 1.25rem;
+        }
+
+        .feature-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-desc {
+            color: #a1a1aa;
+            line-height: 1.65;
+            font-size: 0.95rem;
+        }
+
+        /* ---------- STATS / API ---------- */
+        .split-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .api-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.25rem;
+            perspective: 1000px;
+        }
+
+        .stat-card {
+            position: relative;
+            background: rgba(10, 10, 10, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 2rem 1.25rem;
+            border-radius: 0.875rem;
+            text-align: center;
+            transform-style: preserve-3d;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            will-change: transform;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 60%;
+            height: 2px;
+            background: radial-gradient(circle, var(--red) 0%, transparent 100%);
+            transform: translateX(-50%) translateZ(10px);
+        }
+
+        .stat-card:hover {
+            border-color: rgba(220, 38, 38, 0.5);
+            box-shadow: 0 15px 45px rgba(220, 38, 38, 0.22);
+        }
+
+        .stat-value {
+            font-size: 2.75rem;
+            font-weight: 900;
+            color: var(--red);
+            text-shadow: 0 0 50px rgba(255, 0, 0, 0.35);
+            margin-bottom: 0.25rem;
+            transform: translateZ(30px);
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: #e4e4e7;
+            font-weight: 700;
+            transform: translateZ(25px);
+        }
+
+        .stat-sub {
+            font-size: 0.8rem;
+            color: #71717a;
+            margin-top: 0.25rem;
+            transform: translateZ(20px);
+        }
+
+        /* ---------- DOWNLOAD CTA ---------- */
+        .cta-section {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-card {
+            position: relative;
+            padding: 4rem 2rem;
+            border-radius: 1.25rem;
+            background:
+                radial-gradient(circle at 20% 50%, rgba(220, 38, 38, 0.15) 0%, transparent 50%),
+                rgba(10, 10, 10, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .cta-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(45deg, transparent 40%, rgba(220, 38, 38, 0.08) 50%, transparent 60%);
+            animation: shine 6s infinite linear;
+            pointer-events: none;
+        }
+
+        .cta-title {
+            font-size: clamp(1.75rem, 4vw, 2.5rem);
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 0.75rem;
+        }
+
+        .cta-subtitle {
+            color: #a1a1aa;
+            max-width: 550px;
+            margin: 0 auto 2rem;
+            line-height: 1.65;
+        }
+
+        .version-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.375rem 0.875rem;
+            background: rgba(220, 38, 38, 0.12);
+            border: 1px solid rgba(220, 38, 38, 0.25);
+            border-radius: 9999px;
+            color: #fca5a5;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .version-pill span {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #22c55e;
+        }
+
+        /* ---------- FAQ ---------- */
+        .faq-list {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .faq-item {
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 0.75rem;
+            overflow: hidden;
+            transition: border-color 0.3s ease;
+        }
+
+        .faq-item:hover {
+            border-color: rgba(220, 38, 38, 0.25);
+        }
+
+        .faq-question {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.25rem 1.5rem;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .faq-question:hover {
+            color: #fca5a5;
+        }
+
+        .faq-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+            transition: transform 0.4s var(--ease-out-expo);
+            color: var(--red);
+        }
+
+        .faq-item.active .faq-icon {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s var(--ease-out-expo);
+        }
+
+        .faq-answer-inner {
+            padding: 0 1.5rem 1.25rem;
+            color: #a1a1aa;
+            line-height: 1.65;
+        }
+
+        /* ---------- FOOTER ---------- */
+        footer {
+            position: relative;
+            z-index: 10;
+            padding: 3rem 1.25rem;
+            background: #000;
+            border-top: 1px solid rgba(220, 38, 38, 0.1);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 2.5rem;
+            max-width: 1280px;
+            margin: 0 auto 3rem;
+        }
+
+        .footer-brand {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-desc {
+            color: #71717a;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            max-width: 300px;
+        }
+
+        .footer-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .footer-links a {
+            color: #71717a;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+            width: fit-content;
+        }
+
+        .footer-links a:hover {
+            color: var(--red);
+        }
+
+        .footer-bottom {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            color: #52525b;
+            font-size: 0.85rem;
+        }
+
+        /* ---------- REVEAL ANIMATIONS ---------- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s var(--ease-out-expo), transform 0.8s var(--ease-out-expo);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-40px);
+            transition: opacity 0.8s var(--ease-out-expo), transform 0.8s var(--ease-out-expo);
+        }
+
+        .reveal-left.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(40px);
+            transition: opacity 0.8s var(--ease-out-expo), transform 0.8s var(--ease-out-expo);
+        }
+
+        .reveal-right.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .reveal-scale {
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 0.8s var(--ease-out-expo), transform 0.8s var(--ease-out-expo);
+        }
+
+        .reveal-scale.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* ---------- KEYFRAMES ---------- */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes bounce {
+
+            0%,
+            20%,
+            50%,
+            80%,
+            100% {
+                transform: translateY(0);
+            }
+
+            40% {
+                transform: translateY(8px);
+            }
+
+            60% {
+                transform: translateY(4px);
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: 200% center;
+            }
+
+            100% {
+                background-position: -200% center;
+            }
+        }
+
+        @keyframes shine {
+            0% {
+                transform: translateX(-100%) rotate(0deg);
+            }
+
+            100% {
+                transform: translateX(100%) rotate(0deg);
+            }
+        }
+
+        @keyframes pulse-glow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(220, 38, 38, 0.35);
+            }
+
+            50% {
+                box-shadow: 0 0 35px rgba(220, 38, 38, 0.55);
+            }
+        }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 1024px) {
+            .split-section {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .section {
+                padding: 4rem 1rem;
+            }
+
+            .api-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .mobile-menu-btn {
+                display: flex;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .mobile-menu-btn {
+                display: none;
+            }
+
+            .mobile-menu {
+                display: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* ---------- MOBILE MENU ---------- */
+        .mobile-menu {
+            position: fixed;
+            inset: 0;
+            z-index: 99;
+            background: rgba(3, 3, 3, 0.98);
+            backdrop-filter: blur(20px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .mobile-menu.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .mobile-menu a {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .mobile-menu-btn {
+            width: 32px;
+            height: 32px;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            z-index: 101;
+        }
+
+        .mobile-menu-btn span {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background: #fff;
+            border-radius: 2px;
+            transition: all 0.3s var(--ease-out-expo);
+        }
+
+        .mobile-menu-btn.active span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+
+        .mobile-menu-btn.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .mobile-menu-btn.active span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+
+        /* ---------- CURSOR GLOW ---------- */
+        .cursor-glow {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(220, 38, 38, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 5;
+            transform: translate(-50%, -50%);
+            transition: opacity 0.3s ease;
+            opacity: 0;
+        }
+
+        @media (pointer: fine) {
+            .cursor-glow {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Preloader -->
+    <div id="preloader" aria-hidden="true">
+        <div class="loader-text">REDLINE</div>
+    </div>
+
+    <!-- Cursor Glow -->
+    <div class="cursor-glow" aria-hidden="true"></div>
+
+    <!-- Navigation -->
+    <nav id="navbar" role="navigation" aria-label="Main navigation">
+        <div class="flex items-center justify-between max-w-7xl mx-auto">
+            <a href="#" class="text-xl font-black tracking-widest text-white uppercase">Redline</a>
+
+            <div class="nav-links hidden md:flex items-center gap-8">
+                <a href="#features" class="nav-link">Features</a>
+                <a href="#apis" class="nav-link">APIs</a>
+                <a href="#download" class="nav-link">Download</a>
+                <a href="#faq" class="nav-link">FAQ</a>
+                <a href="https://redline-executor.netlify.app/discord"
+                    class="btn btn-primary py-2 px-5 text-sm">Discord</a>
+            </div>
+
+            <button class="mobile-menu-btn md:hidden" aria-label="Toggle menu" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" aria-hidden="true">
+        <a href="#features" class="mobile-link">Features</a>
+        <a href="#apis" class="mobile-link">APIs</a>
+        <a href="#download" class="mobile-link">Download</a>
+        <a href="#faq" class="mobile-link">FAQ</a>
+        <a href="https://redline-executor.netlify.app/discord" class="btn btn-primary">Join Discord</a>
+    </div>
+
+    <!-- Hero -->
+    <header class="hero" id="home">
+        <video class="hero-video" autoplay loop muted playsinline poster="assets/redlineicon.jpg">
+            <source src="assets/video1.webm" type="video/webm">
+        </video>
+        <div class="hero-overlay"></div>
+
+        <div class="hero-content" id="heroContent">
+            <h1 class="title">REDLINE EXECUTOR</h1>
+            <p class="subtitle">New generation execution. Be the one who sets the limits.</p>
+
+            <div class="hero-btns">
+                <a href="https://redline-executor.netlify.app/download" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    Download Now
+                </a>
+                <a href="https://redline-executor.netlify.app/discord" class="btn btn-secondary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                    Join Discord
+                </a>
+            </div>
+        </div>
+
+        <div class="scroll-hint">
+            <span>Scroll</span>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            </svg>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Features Section -->
+        <section id="features" class="section">
+            <div class="container-main">
+                <div class="section-header reveal">
+                    <span class="section-label">Capabilities</span>
+                    <h2 class="section-title">Why RedLine Executor?</h2>
+                    <p class="section-subtitle">Engineered for stability, speed, and flexibility. Experience the next
+                        evolution of script execution.</p>
+                </div>
+
+                <div class="features-grid">
+                    <article class="feature-card reveal" style="transition-delay: 0.1s;">
+                        <div class="feature-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            </svg>
+                        </div>
+                        <h3 class="feature-title">7/24 Undetected</h3>
+                        <p class="feature-desc">Thanks to our API's advanced anti-cheat bypass technology, the risk of
+                            being banned is minimized. Your accounts are always safe with us.</p>
+                    </article>
+
+                    <article class="feature-card reveal" style="transition-delay: 0.2s;">
+                        <div class="feature-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                                <polyline points="2 17 12 22 22 17" />
+                                <polyline points="2 12 12 17 22 12" />
+                            </svg>
+                        </div>
+                        <h3 class="feature-title">Multi-API Support</h3>
+                        <p class="feature-desc">Don't be tied to a single API. Switch between the most stable and
+                            up-to-date APIs with a single click whenever you want.</p>
+                    </article>
+
+                    <article class="feature-card reveal" style="transition-delay: 0.3s;">
+                        <div class="feature-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <polyline points="13 2 13 9 20 9" />
+                                <path d="M13 18H7V2H17L21 6V18" />
+                                <path d="M17 21H7" />
+                                <path d="M7 16H17" />
+                            </svg>
+                        </div>
+                        <h3 class="feature-title">Maximum Performance</h3>
+                        <p class="feature-desc">Even in the heaviest and most complex Lua scripts, zero freezing,
+                            instant execution and smooth gaming experience.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- API Stats Section -->
+        <section id="apis" class="section">
+            <div class="container-main">
+                <div class="split-section">
+                    <div class="text-content reveal-left">
+                        <span class="section-label">Supported APIs</span>
+                        <h2 class="section-title" style="text-align: left;">Multi-API Powerhouse</h2>
+                        <p class="section-subtitle" style="text-align: left; margin-left: 0;">
+                            RedLine is built to adapt. With support for multiple execution APIs, you get the freedom to
+                            choose the environment that fits your workflow best.
+                        </p>
+
+                        <div class="mt-8 space-y-4">
+                            <div class="feature-card">
+                                <h3 class="feature-title">Velocity API</h3>
+                                <p class="feature-desc">Currently active with a 99% UNC score. Fast, reliable, and
+                                    battle-tested by the community.</p>
+                            </div>
+                            <div class="feature-card">
+                                <h3 class="feature-title">Future Ready</h3>
+                                <p class="feature-desc">More APIs are on the way. Stay tuned for expanded
+                                    compatibility and even greater execution power.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="api-grid">
+                        <div class="stat-card reveal-scale" style="transition-delay: 0.1s;">
+                            <div class="stat-value">99%</div>
+                            <div class="stat-label">Velocity API</div>
+                            <div class="stat-sub">UNC Score</div>
+                        </div>
+
+                        <div class="stat-card reveal-scale" style="transition-delay: 0.2s;">
+                            <div class="stat-value">???%</div>
+                            <div class="stat-label">API 2</div>
+                            <div class="stat-sub">Coming Soon</div>
+                        </div>
+
+                        <div class="stat-card reveal-scale" style="transition-delay: 0.3s;">
+                            <div class="stat-value">???%</div>
+                            <div class="stat-label">API 3</div>
+                            <div class="stat-sub">Coming Soon</div>
+                        </div>
+
+                        <div class="stat-card reveal-scale" style="transition-delay: 0.4s;">
+                            <div class="stat-value">???%</div>
+                            <div class="stat-label">API 4</div>
+                            <div class="stat-sub">Coming Soon</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Download CTA -->
+        <section id="download" class="section cta-section">
+            <div class="container-main">
+                <div class="cta-card reveal-scale">
+                    <div class="version-pill">
+                        <span></span>
+                        Latest Version: v1.2.0
+                    </div>
+                    <h2 class="cta-title">Ready to Redefine Execution?</h2>
+                    <p class="cta-subtitle">Join thousands of users who trust RedLine. Download the latest release or
+                        update your existing client in seconds.</p>
+
+                    <div class="flex flex-wrap justify-center gap-4">
+                        <a href="https://redline-executor.netlify.app/download" class="btn btn-primary">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            Download v1.2.0
+                        </a>
+                        <a href="https://redline-executor.netlify.app/update" class="btn btn-secondary">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path
+                                    d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.3" />
+                            </svg>
+                            Update Client
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section id="faq" class="section">
+            <div class="container-main">
+                <div class="section-header reveal">
+                    <span class="section-label">Support</span>
+                    <h2 class="section-title">Frequently Asked Questions</h2>
+                    <p class="section-subtitle">Everything you need to know before getting started.</p>
+                </div>
+
+                <div class="faq-list">
+                    <div class="faq-item reveal" style="transition-delay: 0.1s;">
+                        <button class="faq-question" aria-expanded="false">
+                            Is RedLine Executor free to use?
+                            <svg class="faq-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                            </svg>
+                        </button>
+                        <div class="faq-answer">
+                            <div class="faq-answer-inner">
+                                Yes, RedLine Executor is completely free to download and use. Simply grab the latest
+                                release from our download page and join our Discord for support.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="faq-item reveal" style="transition-delay: 0.2s;">
+                        <button class="faq-question" aria-expanded="false">
+                            How do I update to the latest version?
+                            <svg class="faq-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                            </svg>
+                        </button>
+                        <div class="faq-answer">
+                            <div class="faq-answer-inner">
+                                Click the "Update Client" button or visit the update page. We release frequent patches
+                                to ensure compatibility and stability.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="faq-item reveal" style="transition-delay: 0.3s;">
+                        <button class="faq-question" aria-expanded="false">
+                            Which API should I use?
+                            <svg class="faq-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                            </svg>
+                        </button>
+                        <div class="faq-answer">
+                            <div class="faq-answer-inner">
+                                We currently recommend Velocity API for the best UNC score and stability. More APIs will
+                                become available as development continues.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="faq-item reveal" style="transition-delay: 0.4s;">
+                        <button class="faq-question" aria-expanded="false">
+                            Where can I get help?
+                            <svg class="faq-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                            </svg>
+                        </button>
+                        <div class="faq-answer">
+                            <div class="faq-answer-inner">
+                                Join our Discord community for real-time support, script sharing, and announcements
+                                about upcoming features.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-grid">
+            <div>
+                <div class="footer-brand">Redline</div>
+                <p class="footer-desc">The next generation script execution engine built for performance,
+                    flexibility, and reliability.</p>
+            </div>
+
+            <div>
+                <div class="footer-title">Product</div>
+                <div class="footer-links">
+                    <a href="#features">Features</a>
+                    <a href="#apis">APIs</a>
+                    <a href="#download">Download</a>
+                    <a href="https://redline-executor.netlify.app/update">Update</a>
+                </div>
+            </div>
+
+            <div>
+                <div class="footer-title">Community</div>
+                <div class="footer-links">
+                    <a href="https://redline-executor.netlify.app/discord">Discord</a>
+                    <a href="#faq">FAQ</a>
+                    <a href="#">Changelog</a>
+                </div>
+            </div>
+
+            <div>
+                <div class="footer-title">Legal</div>
+                <div class="footer-links">
+                    <a href="/privacy-policy.html">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2026 Redline Team. All rights reserved.</p>
+            <p>Designed with precision.</p>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // ---------- PRELOADER ----------
+            const preloader = document.getElementById('preloader');
+
+            function hidePreloader() {
+                preloader.classList.add('hidden');
+            }
+
+            if (document.readyState === 'complete') {
+                setTimeout(hidePreloader, 400);
+            } else {
+                window.addEventListener('load', () => setTimeout(hidePreloader, 400));
+            }
+
+            // ---------- NAVIGATION ----------
+            const navbar = document.getElementById('navbar');
+            let lastScroll = 0;
+
+            function updateNavbar() {
+                const currentScroll = window.scrollY || document.documentElement.scrollTop;
+                if (currentScroll > 80) {
+                    navbar.classList.add('visible');
+                } else {
+                    navbar.classList.remove('visible');
+                }
+                lastScroll = currentScroll;
+            }
+
+            window.addEventListener('scroll', updateNavbar, { passive: true });
+            updateNavbar();
+
+            // ---------- MOBILE MENU ----------
+            const menuBtn = document.querySelector('.mobile-menu-btn');
+            const mobileMenu = document.querySelector('.mobile-menu');
+            const mobileLinks = document.querySelectorAll('.mobile-link');
+
+            function toggleMenu() {
+                const isOpen = mobileMenu.classList.contains('open');
+                mobileMenu.classList.toggle('open');
+                menuBtn.classList.toggle('active');
+                menuBtn.setAttribute('aria-expanded', String(!isOpen));
+                mobileMenu.setAttribute('aria-hidden', String(isOpen));
+                document.body.style.overflow = isOpen ? '' : 'hidden';
+            }
+
+            menuBtn.addEventListener('click', toggleMenu);
+            mobileLinks.forEach(link => link.addEventListener('click', toggleMenu));
+
+            // ---------- HERO PARALLAX (ZERO JITTER) ----------
+            const heroContent = document.getElementById('heroContent');
+            const heroVideo = document.querySelector('.hero-video');
+            let ticking = false;
+
+            function updateHero() {
+                const scroll = window.scrollY || document.documentElement.scrollTop;
+                const fadeOut = Math.max(1 - (scroll / 450), 0);
+                const moveDown = Math.max(scroll - 400, 0) * 0.3;
+
+                const transform = `translate3d(0, ${moveDown}px, 0)`;
+
+                heroContent.style.opacity = fadeOut;
+                heroContent.style.transform = transform;
+
+                if (heroVideo) {
+                    heroVideo.style.opacity = Math.max(fadeOut, 0.15);
+                    heroVideo.style.transform = `translate3d(0, ${moveDown * 0.2}px, 0) scale(1.05)`;
+                }
+
+                ticking = false;
+            }
+
+            window.addEventListener('scroll', function () {
+                if (!ticking) {
+                    requestAnimationFrame(updateHero);
+                    ticking = true;
+                }
+            }, { passive: true });
+
+            // ---------- REVEAL ON SCROLL ----------
+            const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
+
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        revealObserver.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.12,
+                rootMargin: '0px 0px -60px 0px'
+            });
+
+            revealElements.forEach(el => revealObserver.observe(el));
+
+            // ---------- 3D TILT CARDS ----------
+            const statCards = document.querySelectorAll('.stat-card');
+
+            statCards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+
+                    const rotateX = ((y - centerY) / centerY) * -12;
+                    const rotateY = ((x - centerX) / centerX) * 12;
+
+                    card.style.transition = 'none';
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.04, 1.04, 1.04)`;
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transition = 'transform 0.5s var(--ease-out-expo), box-shadow 0.3s ease, border-color 0.3s ease';
+                    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+                });
+            });
+
+            // ---------- FEATURE CARD SPOTLIGHT ----------
+            const featureCards = document.querySelectorAll('.feature-card');
+
+            featureCards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    card.style.setProperty('--mouse-x', `${x}px`);
+                    card.style.setProperty('--mouse-y', `${y}px`);
+                });
+            });
+
+            // ---------- FAQ ACCORDION ----------
+            const faqItems = document.querySelectorAll('.faq-item');
+
+            faqItems.forEach(item => {
+                const question = item.querySelector('.faq-question');
+                const answer = item.querySelector('.faq-answer');
+                const answerInner = item.querySelector('.faq-answer-inner');
+
+                question.addEventListener('click', () => {
+                    const isActive = item.classList.contains('active');
+
+                    // Close all others
+                    faqItems.forEach(other => {
+                        if (other !== item) {
+                            other.classList.remove('active');
+                            other.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+                            other.querySelector('.faq-answer').style.maxHeight = null;
+                        }
+                    });
+
+                    if (isActive) {
+                        item.classList.remove('active');
+                        question.setAttribute('aria-expanded', 'false');
+                        answer.style.maxHeight = null;
+                    } else {
+                        item.classList.add('active');
+                        question.setAttribute('aria-expanded', 'true');
+                        answer.style.maxHeight = answerInner.offsetHeight + 'px';
+                    }
+                });
+            });
+
+            // ---------- CURSOR GLOW ----------
+            const cursorGlow = document.querySelector('.cursor-glow');
+            let cursorTicking = false;
+            let cursorX = 0;
+            let cursorY = 0;
+
+            document.addEventListener('mousemove', (e) => {
+                cursorX = e.clientX;
+                cursorY = e.clientY;
+
+                if (!cursorTicking) {
+                    requestAnimationFrame(() => {
+                        cursorGlow.style.left = `${cursorX}px`;
+                        cursorGlow.style.top = `${cursorY}px`;
+                        cursorTicking = false;
+                    });
+                    cursorTicking = true;
+                }
+            });
+
+            // ---------- SMOOTH SCROLL FOR ANCHOR LINKS ----------
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    const targetId = this.getAttribute('href');
+                    if (targetId === '#') return;
+
+                    const target = document.querySelector(targetId);
+                    if (target) {
+                        e.preventDefault();
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+            // ---------- MAGNETIC BUTTONS ----------
+            const magneticBtns = document.querySelectorAll('.btn');
+
+            magneticBtns.forEach(btn => {
+                btn.addEventListener('mousemove', (e) => {
+                    const rect = btn.getBoundingClientRect();
+                    const x = e.clientX - rect.left - rect.width / 2;
+                    const y = e.clientY - rect.top - rect.height / 2;
+
+                    btn.style.transform = `translate(${x * 0.15}px, ${y * 0.15}px)`;
+                });
+
+                btn.addEventListener('mouseleave', () => {
+                    btn.style.transform = '';
+                });
+            });
+
+        })();
+    </script>
+</body>
+
+</html>

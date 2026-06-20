@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Fight Hub — Compare AI Outputs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            display: flex;
+            height: 100vh;
+            background-color: #0f0f17;
+            color: #cdd6f4;
+            overflow: hidden;
+        }
+
+        /* ── Sidebar ── */
+        #sidebar {
+            width: 280px;
+            min-width: 280px;
+            background-color: #12121c;
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            border-right: 1px solid rgba(255,255,255,0.06);
+            transition: width 0.3s ease, min-width 0.3s ease, padding 0.3s ease, opacity 0.3s ease;
+            z-index: 20;
+        }
+
+        #sidebar.collapsed {
+            width: 0;
+            min-width: 0;
+            padding: 0;
+            border-right: none;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #sidebar::-webkit-scrollbar { width: 4px; }
+        #sidebar::-webkit-scrollbar-track { background: transparent; }
+        #sidebar::-webkit-scrollbar-thumb { background: #2a2a3e; border-radius: 4px; }
+        #sidebar::-webkit-scrollbar-thumb:hover { background: #3a3a5e; }
+
+        .sidebar-header {
+            text-align: center;
+            padding: 12px 8px 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            margin-bottom: 8px;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #c4b5fd;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-header p {
+            font-size: 0.72rem;
+            color: #6c7086;
+            margin-top: 4px;
+        }
+
+        .section-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: #f9e2af;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            padding: 12px 12px 6px;
+        }
+
+        .model-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            background-color: rgba(255,255,255,0.03);
+            color: #b4b4c8;
+            border: 1px solid transparent;
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            font-family: inherit;
+        }
+
+        .model-btn:hover {
+            background-color: rgba(255,255,255,0.06);
+            color: #e4e4f0;
+            border-color: rgba(255,255,255,0.08);
+        }
+
+        .model-btn.active {
+            background: linear-gradient(135deg, rgba(137, 180, 250, 0.15), rgba(137, 180, 250, 0.05));
+            color: #89b4fa;
+            font-weight: 700;
+            border-color: rgba(137, 180, 250, 0.3);
+            box-shadow: 0 0 15px rgba(137, 180, 250, 0.08);
+        }
+
+        .model-btn.original-btn {
+            background: linear-gradient(135deg, rgba(249, 226, 175, 0.1), rgba(249, 226, 175, 0.03));
+            border: 1px solid rgba(249, 226, 175, 0.2);
+            color: #f9e2af;
+        }
+
+        .model-btn.original-btn:hover {
+            background: linear-gradient(135deg, rgba(249, 226, 175, 0.18), rgba(249, 226, 175, 0.06));
+            border-color: rgba(249, 226, 175, 0.35);
+        }
+
+        .model-btn.original-btn.active {
+            background: linear-gradient(135deg, rgba(249, 226, 175, 0.22), rgba(249, 226, 175, 0.08));
+            color: #f9e2af;
+            border-color: rgba(249, 226, 175, 0.5);
+            box-shadow: 0 0 15px rgba(249, 226, 175, 0.1);
+        }
+
+        .model-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 800;
+            flex-shrink: 0;
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .model-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            font-size: 0.7rem;
+            color: #45475a;
+            text-align: center;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255,255,255,0.04);
+        }
+
+        /* ── Content Area ── */
+        #content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        #topbar {
+            height: 48px;
+            min-height: 48px;
+            background-color: #12121c;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            gap: 12px;
+        }
+
+        .toggle-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.08);
+            color: #a6adc8;
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+            font-family: inherit;
+            line-height: 1;
+        }
+
+        .toggle-btn:hover {
+            background-color: rgba(255,255,255,0.06);
+            color: #89b4fa;
+            border-color: rgba(137, 180, 250, 0.3);
+        }
+
+        #current-label {
+            color: #e4e4f0;
+            font-size: 0.85rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        #current-url {
+            color: #6c7086;
+            font-size: 0.78rem;
+            flex-grow: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .external-link {
+            color: #89b4fa;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 500;
+            white-space: nowrap;
+            padding: 5px 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(137, 180, 250, 0.2);
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .external-link:hover {
+            background: rgba(137, 180, 250, 0.1);
+            border-color: rgba(137, 180, 250, 0.4);
+        }
+
+        #iframe-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        iframe {
+            flex-grow: 1;
+            border: none;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+        }
+
+        .empty-state {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 16px;
+            color: #45475a;
+            font-size: 1rem;
+            background-color: #0f0f17;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            opacity: 0.3;
+        }
+
+        .empty-state-text {
+            font-size: 0.95rem;
+            color: #6c7086;
+        }
+
+        .empty-state-sub {
+            font-size: 0.78rem;
+            color: #45475a;
+        }
+
+        /* Model count badge */
+        .model-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(137, 180, 250, 0.15);
+            color: #89b4fa;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 100px;
+            margin-left: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="sidebar">
+        <div class="sidebar-header">
+            <h2>⚔️ AI Fight Hub</h2>
+            <p>Compare AI-generated outputs</p>
+        </div>
+        <div id="model-list"></div>
+        <div class="sidebar-footer">
+            Press <kbd style="background:rgba(255,255,255,0.06);padding:1px 4px;border-radius:3px;font-size:0.65rem;">Ctrl+B</kbd> to toggle sidebar
+        </div>
+    </div>
+
+    <div id="content">
+        <div id="topbar">
+            <button id="toggle-sidebar" class="toggle-btn" title="Toggle Sidebar (Ctrl+B)">☰</button>
+            <span id="current-label"></span>
+            <span id="current-url">Select a model from the sidebar</span>
+            <a href="#" id="open-new-tab" class="external-link" target="_blank" style="display: none;">Open in new tab ↗</a>
+        </div>
+        <div id="iframe-container" class="empty-state">
+            <div class="empty-state-text">Select an AI model to preview its output</div>
+        </div>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════
+        // MODEL DEFINITIONS — Alphabetically sorted, Original pinned to top
+        // ═══════════════════════════════════════════════
+        const models = [
+            // ── Original (always on top) ──
+            {
+                name: 'Original Design',
+                folder: 'Orginal',
+                file: 'index.html',
+                isOriginal: true,
+                icon: '⭐',
+                color: '#f9e2af',
+                bg: 'linear-gradient(135deg, #f9e2af, #c49b2f)'
+            },
+            // ── AI Models (alphabetical) ──
+            {
+                name: 'ArenaAI Agent',
+                folder: 'ArenaAI-Agent',
+                file: 'index.html',
+                icon: 'AR',
+                iconUrl: 'https://www.google.com/s2/favicons?domain=https://arena.ai/&sz=128',
+                color: '#ff6b6b',
+                bg: 'linear-gradient(135deg, #ff6b6b, #c0392b)'
+            },
+            {
+                name: 'Claude Sonnet 4.6',
+                folder: 'Claude-Sonnet-4.6',
+                file: 'index.html',
+                icon: 'CL',
+                iconUrl: 'https://www.google.com/s2/favicons?domain=anthropic.com&sz=128',
+                color: '#d4a574',
+                bg: 'linear-gradient(135deg, #d4a574, #8b6914)'
+            },
+            {
+                name: 'DeepSeek V4 Flash',
+                folder: 'deepseek-v4-flash',
+                file: 'deepseek_html_20260620_c28480.html',
+                icon: 'DS',
+                iconUrl: 'https://www.google.com/s2/favicons?domain=deepseek.com&sz=128',
+                color: '#4fc3f7',
+                bg: 'linear-gradient(135deg, #4fc3f7, #0277bd)'
+            },
+            {
+                name: 'GLM-5 Turbo',
+                folder: 'GLM-5-turbo',
+                file: 'index.html',
+                icon: 'GL',
+                iconUrl: 'https://www.google.com/s2/favicons?domain=chatglm.cn&sz=128',
+                color: '#66bb6a',
+                bg: 'linear-gradient(135deg, #66bb6a, #2e7d32)'
+            },
+            {
+                name: 'GPT-5.3 Codex',
+                folder: 'GPT-5.3-codex',
+                file: 'index.html',
+                icon: 'GP',
+                iconUrl: 'https://www.google.com/s2/favicons?domain=openai.com&sz=128',
+                color: '#a3e635',
+                bg: 'linear-gradient(135deg, #10a37f, #0d8b6f)'
+            },
+            {
+                name: 'Grok-4',
+                folder: 'Grok-4',
+                file: 'index.html',
+                icon: 'GK',
+                iconUrl: 'https://www.google.com/s2/favicons?domain=grok.com&sz=128',
+                color: '#e0e0e0',
+                bg: 'linear-gradient(135deg, #555, #222)'
+            },
+            {
+                name: 'Kimi K2.6 Thinking',
+                folder: 'Kimi-K2.6-Thinking',
+                file: 'index.html',
+                icon: 'K2',
+                iconUrl: 'https://www.google.com/s2/favicons?domain=kimi.com&sz=128',
+                color: '#ce93d8',
+                bg: 'linear-gradient(135deg, #9c27b0, #6a1b9a)'
+            },
+            {
+                name: 'Kimi K2.7 Code',
+                folder: 'kimi-k2.7-code',
+                file: 'index.html',
+                icon: 'K3',
+                iconUrl: 'https://www.google.com/s2/favicons?domain=kimi.com&sz=128',
+                color: '#ba68c8',
+                bg: 'linear-gradient(135deg, #7b1fa2, #4a148c)'
+            },
+            {
+                name: 'Laguna M.1',
+                folder: 'Laguna-m.1',
+                file: 'index.html',
+                icon: 'LA',
+                iconUrl: 'https://www.google.com/s2/favicons?domain=mistral.ai&sz=128',
+                color: '#4dd0e1',
+                bg: 'linear-gradient(135deg, #00897b, #004d40)'
+            },
+            {
+                name: 'MiMo V2.5 Pro',
+                folder: 'MiMo-V2.5-pro',
+                file: 'index.html',
+                icon: 'MI',
+                iconUrl: 'https://www.google.com/s2/favicons?domain=ai.com&sz=128',
+                color: '#ffb74d',
+                bg: 'linear-gradient(135deg, #e65100, #bf360c)'
+            },
+            {
+                name: 'Minimax M3',
+                folder: 'Minimax-m3',
+                file: 'index.html',
+                icon: 'MM',
+                iconUrl: 'https://www.google.com/s2/favicons?domain=minimaxi.com&sz=128',
+                color: '#7986cb',
+                bg: 'linear-gradient(135deg, #3f51b5, #1a237e)'
+            },
+            {
+                name: 'Qwen 3.7 Plus',
+                folder: 'Qwen3.7-plus',
+                file: 'index.html',
+                icon: 'QW',
+                iconUrl: 'https://www.google.com/s2/favicons?domain=qwenlm.ai&sz=128',
+                color: '#42a5f5',
+                bg: 'linear-gradient(135deg, #1565c0, #0d47a1)'
+            },
+        ];
+
+        // ═══════════════════════════════════════════════
+        // SIDEBAR INITIALIZATION
+        // ═══════════════════════════════════════════════
+        function initSidebar() {
+            const list = document.getElementById('model-list');
+            list.innerHTML = '';
+
+            // Original section
+            const originalLabel = document.createElement('div');
+            originalLabel.className = 'section-label';
+            originalLabel.textContent = '📌 Reference';
+            list.appendChild(originalLabel);
+
+            const original = models.find(m => m.isOriginal);
+            if (original) {
+                list.appendChild(createModelButton(original, 0));
+            }
+
+            // AI Models section
+            const aiLabel = document.createElement('div');
+            aiLabel.className = 'section-label';
+            aiLabel.innerHTML = `🤖 AI Models <span class="model-count">${models.length - 1}</span>`;
+            aiLabel.style.marginTop = '8px';
+            list.appendChild(aiLabel);
+
+            const aiModels = models.filter(m => !m.isOriginal);
+            aiModels.forEach((model, i) => {
+                list.appendChild(createModelButton(model, i + 1));
+            });
+        }
+
+        function createModelButton(model, index) {
+            const btn = document.createElement('button');
+            btn.className = 'model-btn' + (model.isOriginal ? ' original-btn' : '');
+            btn.dataset.folder = model.folder;
+
+            const icon = document.createElement('span');
+            icon.className = 'model-icon';
+            if (model.iconUrl) {
+                icon.style.background = 'transparent';
+                icon.innerHTML = `<img src="${model.iconUrl}" alt="${model.name}" style="width:100%;height:100%;object-fit:contain;border-radius:4px;">`;
+            } else {
+                icon.style.background = model.bg;
+                icon.textContent = model.icon;
+            }
+
+            const name = document.createElement('span');
+            name.className = 'model-name';
+            name.textContent = model.name;
+
+            btn.appendChild(icon);
+            btn.appendChild(name);
+
+            const path = `${model.folder}/${model.file}`;
+            btn.onclick = () => loadSite(model.name, path, btn);
+
+            return btn;
+        }
+
+        // ═══════════════════════════════════════════════
+        // LOAD SITE INTO IFRAME
+        // ═══════════════════════════════════════════════
+        function loadSite(modelName, path, btnElement) {
+            // Update active state
+            document.querySelectorAll('.model-btn').forEach(btn => btn.classList.remove('active'));
+            if (btnElement) btnElement.classList.add('active');
+
+            // Update topbar
+            document.getElementById('current-label').textContent = modelName;
+            document.getElementById('current-url').textContent = path;
+            const newTabLink = document.getElementById('open-new-tab');
+            newTabLink.href = path;
+            newTabLink.style.display = 'inline-block';
+
+            // Load iframe
+            const container = document.getElementById('iframe-container');
+            container.className = '';
+            container.innerHTML = `<iframe src="${path}" title="${modelName}"></iframe>`;
+        }
+
+        // ═══════════════════════════════════════════════
+        // SIDEBAR TOGGLE
+        // ═══════════════════════════════════════════════
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+        }
+
+        // ═══════════════════════════════════════════════
+        // KEYBOARD SHORTCUTS
+        // ═══════════════════════════════════════════════
+        document.addEventListener('keydown', (e) => {
+            // Ctrl+B to toggle sidebar
+            if (e.ctrlKey && e.key === 'b') {
+                e.preventDefault();
+                toggleSidebar();
+                return;
+            }
+        });
+
+        // ═══════════════════════════════════════════════
+        // INIT
+        // ═══════════════════════════════════════════════
+        document.addEventListener('DOMContentLoaded', () => {
+            initSidebar();
+            document.getElementById('toggle-sidebar').addEventListener('click', toggleSidebar);
+        });
+    </script>
+</body>
+</html>
